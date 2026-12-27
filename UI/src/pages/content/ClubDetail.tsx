@@ -13,6 +13,7 @@ import InstagramIcon from '@mui/icons-material/Instagram';
 import LinkedInIcon from '@mui/icons-material/LinkedIn';
 import GitHubIcon from '@mui/icons-material/GitHub';
 import EmailIcon from '@mui/icons-material/Email';
+import LanguageIcon from '@mui/icons-material/Language';
 import { ClubItem, ClubLogo } from '../../components/club';
 import { clubCover } from '../../components/club/cover';
 import CustomLoader from '../../components/CustomLoader';
@@ -37,9 +38,9 @@ const useClub = (id?: string): ClubItem | null | undefined => {
 
 const formatMeetingTime = (meetingTime?: string) => {
     if (!meetingTime) return "nil";
-    if (meetingTime.startsWith('custom')) return meetingTime.split(':')[1];
+    if (meetingTime.startsWith('custom')) return meetingTime.split(':').slice(1).join(':');
     const time = dayjs(meetingTime);
-    return time.isValid() ? `${time.format("hA dddd")}s` : "nil";
+    return time.isValid() ? `${time.format("hA dddd")}s` : meetingTime;
 };
 
 const ClubDetail = () => {
@@ -68,6 +69,7 @@ const ClubDetail = () => {
         linkedin: <LinkedInIcon sx={{ fontSize: { xs: "20px", sm: "24px", md: "28px" } }} />,
         tiktok: <TikTokIcon sx={{ fontSize: { xs: "20px", sm: "24px", md: "28px" } }} />,
         github: <GitHubIcon sx={{ fontSize: { xs: "20px", sm: "24px", md: "28px" } }} />,
+        website: <LanguageIcon sx={{ fontSize: { xs: "20px", sm: "24px", md: "28px" } }} />,
         mail: <EmailIcon sx={{ fontSize: { xs: "20px", sm: "24px", md: "28px" } }} />
     };
     
