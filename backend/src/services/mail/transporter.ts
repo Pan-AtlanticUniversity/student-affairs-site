@@ -9,9 +9,6 @@ const transporter = nodemailer.createTransport({
     user: process.env.USER_MAIL as unknown as string,
     pass: process.env.MAIL_PASS as unknown as string,
   },
-  tls: {
-    rejectUnauthorized: false,
-  },
   debug: true,
 });
 
