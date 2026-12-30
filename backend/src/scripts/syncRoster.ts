@@ -17,6 +17,9 @@ const plannedClubs = clubRosters.map((club) => {
   const keys = clubMediaKeys(club);
   return {
     name: club.name,
+    about: club.about,
+    meeting_time: club.meeting_time,
+    handles: club.handles,
     logo: keys.logo,
     banner: keys.banner,
     executives: keys.executives.map(({ name, post, image }) => ({
@@ -45,6 +48,9 @@ const syncClubs = () =>
         { name: exactName(club.name) },
         {
           $set: {
+            about: club.about,
+            meeting_time: club.meeting_time,
+            handles: club.handles,
             logo: storedMedia(club.logo),
             banner: storedMedia(club.banner),
             executives: club.executives.map((e) => ({ ...e, image: storedMedia(e.image) })),
