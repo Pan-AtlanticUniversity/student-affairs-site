@@ -6,39 +6,73 @@ import { User } from "../model";
 
 dotenv.config();
 
-const promptText = (rl: readline.Interface, question: string): Promise<string> =>
-  new Promise((resolve) => rl.question(question, (answer) => resolve(answer.trim())));
-
-const promptPassword = (question: string): Promise<string> =>
-  new Promise((resolve) => {
-    let muted = false;
-    const mutableStdout = new Writable({
-      write(chunk, encoding, callback) {
-        if (!muted) {
-          process.stdout.write(chunk, encoding);
-        }
-        callback();
-      },
-    });
-
-    const rl = readline.createInterface({
-      input: process.stdin,
-      output: mutableStdout,
-      terminal: true,
-    });
-
-    rl.question(question, (answer) => {
-      muted = false;
-      process.stdout.write("\n");
-      rl.close();
-      resolve(answer);
-    });
-    muted = true;
+const readInteractive = async (): Promise<{
+  fullname: string;
+  email: string;
+  password: string;
+}> => {
+  let muted = false;
+  const mutableStdout = new Writable({
+    write(chunk, encoding, callback) {
+      if (!muted) {
+        process.stdout.write(chunk, encoding);
+      }
+      callback();
+    },
   });
+
+  const rl = readline.createInterface({
+    input: process.stdin,
+    output: mutableStdout,
+    terminal: true,
+  });
+
+  const ask = (q: string): Promise<string> =>
+    new Promise((resolve) => rl.question(q, resolve));
+
+  try {
+    const fullname = (await ask("Full name: ")).trim();
+    const email = (await ask("Email: ")).trim();
+    muted = true;
+    process.stdout.write("Password (min 8 chars): ");
+    const password = await ask("");
+    muted = false;
+    process.stdout.write("\n");
+    return { fullname, email, password };
+  } finally {
+    rl.close();
+  }
+};
+
+const readPiped = async (): Promise<{
+  fullname: string;
+  email: string;
+  password: string;
+}> => {
+  const rl = readline.createInterface({
+    input: process.stdin,
+    crlfDelay: Infinity,
+  });
+
+  const lines: string[] = [];
+  for await (const line of rl) {
+    lines.push(line);
+    if (lines.length >= 3) break;
+  }
+  rl.close();
+
+  return {
+    fullname: (lines[0] || "").trim(),
+    email: (lines[1] || "").trim(),
+    password: lines[2] || "",
+  };
+};
 
 const run = async () => {
   if (process.argv.length > 2) {
-    console.error("Do not pass credentials as command-line arguments. Run without arguments to be prompted.");
+    console.error(
+      "Do not pass credentials as command-line arguments. Run without arguments to be prompted."
+    );
     process.exit(1);
   }
 
@@ -47,16 +81,9 @@ const run = async () => {
     throw new Error("MONGO_URI is not set");
   }
 
-  const rl = readline.createInterface({
-    input: process.stdin,
-    output: process.stdout,
-  });
-
-  const fullname = await promptText(rl, "Full name: ");
-  const email = await promptText(rl, "Email: ");
-  rl.close();
-
-  const password = await promptPassword("Password (min 8 chars): ");
+  const { fullname, email, password } = process.stdin.isTTY
+    ? await readInteractive()
+    : await readPiped();
 
   if (!fullname || !email || !password) {
     throw new Error("Full name, email, and password are required");
@@ -74,7 +101,10 @@ const run = async () => {
 
 run()
   .catch((err) => {
-    console.error("Failed to create staff account:", err instanceof Error ? err.message : err);
+    console.error(
+      "Failed to create staff account:",
+      err instanceof Error ? err.message : err
+    );
     process.exitCode = 1;
   })
   .finally(() => mongoose.disconnect());
