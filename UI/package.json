@@ -44,5 +44,9 @@
     "typescript": "^5.2.2",
     "vite": "^5.3.4",
     "vite-plugin-pwa": "^0.20.5"
+  },
+  "allowScripts": {
+    "@swc/core@1.7.3": true,
+    "esbuild@0.21.5": true
   }
 }
