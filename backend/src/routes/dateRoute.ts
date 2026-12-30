@@ -18,12 +18,15 @@ const parseFormData = (req: Request, res: Response, next: NextFunction) => {
   });
 };
 
-router.route("/").get(getDate).patch(uploadHandler, createDate);
+router
+  .route("/")
+  .get(getDate)
+  .patch(authenticateTokenMiddleware, uploadHandler, createDate);
 
 router
   .route("/:_id")
   .get(getDateById)
-  .put(uploadHandler, updateDate)
-  .delete(deleteDate);
+  .put(authenticateTokenMiddleware, uploadHandler, updateDate)
+  .delete(authenticateTokenMiddleware, deleteDate);
 
 export default router;

@@ -17,7 +17,9 @@ router
   .get(getClub)
   .post(authenticateTokenMiddleware, uploadHandler, createClub);
 
-router.route("/sync").post(uploadHandler, syncMembers);
+router
+  .route("/sync")
+  .post(authenticateTokenMiddleware, uploadHandler, syncMembers);
 
 router
   .route("/:_id")

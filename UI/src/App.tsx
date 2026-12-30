@@ -1,5 +1,5 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
-import { About, Admins, BlogDetail, Blogs, ClubDetail, Clubs, ForgotPassword, Home, Login, Mentorship, P2P, Register, Rules, ServiceDetail, Sports } from "./pages"
+import { About, Admins, BlogDetail, Blogs, ClubDetail, Clubs, ForgotPassword, Home, Login, Mentorship, P2P, Rules, ServiceDetail, Sports } from "./pages"
 import { ProtectedRoute } from './components';
 
 
@@ -15,7 +15,6 @@ function App() {
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/login" element={<Login />} />
-      <Route path="/signup" element={<Register />} />
       <Route path="/forgot_password" element={<ForgotPassword />} />
 
       <Route

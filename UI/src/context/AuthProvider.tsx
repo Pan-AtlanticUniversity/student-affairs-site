@@ -22,7 +22,6 @@ export interface AuthContextType {
     isTokenValid: () => Promise<boolean>;
     forgotPassword: (email: string, setMessage: React.Dispatch<React.SetStateAction<string | null>>, setMode: React.Dispatch<React.SetStateAction<"success" | "error" | "warning" | "info">>, setOpenState: React.Dispatch<React.SetStateAction<boolean>>) => Promise<void>;
     login: (email: string, password: string, setMessage: React.Dispatch<React.SetStateAction<string | null>>, setMode: React.Dispatch<React.SetStateAction<"success" | "error" | "warning" | "info">>, setOpenState: React.Dispatch<React.SetStateAction<boolean>>) => Promise<void>;
-    register: (firstName: string, lastName: string, email: string, setMessage: React.Dispatch<React.SetStateAction<string | null>>, setMode: React.Dispatch<React.SetStateAction<"success" | "error" | "warning" | "info">>, setOpenState: React.Dispatch<React.SetStateAction<boolean>>) => Promise<void>;
     logout: () => void;
     updateAccessToken: (token: string) => Promise<void>;
 }
@@ -97,32 +96,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         navigate("/login", { replace: true });
     }, [navigate]);
 
-    const register = useCallback(async (firstName: string, lastName: string, email: string, setMessage: React.Dispatch<React.SetStateAction<string | null>>, setMode: React.Dispatch<React.SetStateAction<"success" | "error" | "warning" | "info">>, setOpenState: React.Dispatch<React.SetStateAction<boolean>>) => {
-        try {
-            const response = await axiosInstance.post('/auth/register', {
-                fullname: `${firstName} ${lastName}`,
-                email: email,
-            });
-
-            setMessage(response.data.message);
-            setMode("success");
-            const splitToken = response.data.accessToken.split("")[1] || "";
-            setToken(splitToken);
-            const jwt = decode(splitToken) as unknown as UserJWT;
-            setUser(jwt.payload);
-            navigate("/");
-        } catch (error) {
-            if (axios.isAxiosError(error)) {
-                setMessage(error.response?.data.message);
-                setMode("error");
-            } else {
-                setMessage('Registration failed');
-                setMode("error");
-            }
-        }
-        setOpenState(true);
-    }, [navigate]);
-
     const forgotPassword = useCallback(async (email: string, setMessage: React.Dispatch<React.SetStateAction<string | null>>, setMode: React.Dispatch<React.SetStateAction<"success" | "error" | "warning" | "info">>, setOpenState: React.Dispatch<React.SetStateAction<boolean>>) => {
         try {
             const response = await axiosInstance.post('/auth/forgot_password', { email });
@@ -172,12 +145,11 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
             token,
             login,
             forgotPassword,
-            register,
             logout,
             isTokenValid,
             updateAccessToken
         }),
-        [forgotPassword, isTokenValid, login, logout, register, token, updateAccessToken, user]
+        [forgotPassword, isTokenValid, login, logout, token, updateAccessToken, user]
     );
 
     if (loading) {

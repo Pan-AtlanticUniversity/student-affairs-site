@@ -13,6 +13,7 @@ import LocalActivityIcon from '@mui/icons-material/LocalActivity';
 
 import defaultImage from '../../assets/images/transparent-pau-logo.webp'
 import axios from 'axios';
+import useAuth from '../../context/authContext';
 
 
 /**
@@ -75,6 +76,7 @@ interface Event extends Omit<FetchedEvent, 'image'> {
 
 const Calendar: React.FC<{ isAdmin: boolean }> = ({ isAdmin }) => {
 
+    const { token } = useAuth();
     const requestAbortController = useRef<AbortController | null>(null);
     const [isLoading, setIsLoading] = useState(false);
 
@@ -142,8 +144,10 @@ const Calendar: React.FC<{ isAdmin: boolean }> = ({ isAdmin }) => {
                 `/api/v1/date${selectedEvent?._id ? '/' + selectedEvent._id : ''}`,
                 formJson,
                 {
+                    withCredentials: true,
                     headers: {
                         'Content-Type': 'multipart/form-data',
+                        ...(token ? { Authorization: `Bearer ${token}` } : {}),
                     },
                 }
             );
@@ -162,7 +166,11 @@ const Calendar: React.FC<{ isAdmin: boolean }> = ({ isAdmin }) => {
         event.preventDefault();
         try {
             await axios.delete<Event>(
-                `/api/v1/date${selectedEvent?._id ? '/' + selectedEvent._id : ''}`
+                `/api/v1/date${selectedEvent?._id ? '/' + selectedEvent._id : ''}`,
+                {
+                    withCredentials: true,
+                    headers: token ? { Authorization: `Bearer ${token}` } : {},
+                }
             );
 
             setHighlightedDays(prev => [...(prev?.filter(event => event._id !== selectedEvent?._id) ?? [])]);
