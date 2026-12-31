@@ -1,5 +1,4 @@
 /// <reference lib="webworker" />
-/* eslint-disable no-restricted-globals */
 
 // This service worker can be customized!
 // See https://developers.google.com/web/tools/workbox/modules
@@ -72,14 +71,19 @@ self.addEventListener("push", (event) => {
 });
 
 //To listen for change and unsubscribe, if user changes previous permission
+interface PushSubscriptionChangeEventLike extends ExtendableEvent {
+  oldSubscription?: PushSubscription;
+}
+
 self.addEventListener(
   "pushsubscriptionchange",
-  (event: any) => {
+  (rawEvent) => {
+    const event = rawEvent as PushSubscriptionChangeEventLike;
     self.registration.pushManager.permissionState().then((state) => {
       if (state == "denied") {
         //user denied access. Attempt to unsubscribe the user at the backend
         self.registration.pushManager.getSubscription().then((subscription) => {
-          subscription?.unsubscribe().then((_successful) => {
+          subscription?.unsubscribe().then(() => {
             fetch("api/v1/notifications/unsubscribe", {
               method: "post",
               headers: {
@@ -91,7 +95,7 @@ self.addEventListener(
             });
           });
         });
-      } else {
+      } else if (event.oldSubscription) {
         //renewsubscription. May have expired but not denied
         const subscription = self.registration.pushManager
           .subscribe(event.oldSubscription.options)
