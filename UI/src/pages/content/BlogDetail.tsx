@@ -24,7 +24,7 @@ const BlogDetail = () => {
             await subscribeToPushNotifications();
             localStorage.setItem('visited', 'true')
             handleClose()
-        } catch (e) {
+        } catch {
             console.log('An error occured somewhere')
         }
     }

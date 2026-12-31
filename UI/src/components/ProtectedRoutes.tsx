@@ -51,7 +51,7 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
                         handleInvalidSession('Your session has expired. Please log in again.');
                     }
                 }
-            } catch (error) {
+            } catch {
                 handleInvalidSession('An error occured, please try again');
                 setShouldNavigate(true);
             } finally {

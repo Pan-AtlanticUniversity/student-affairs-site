@@ -270,7 +270,7 @@ const Calendar: React.FC<{ isAdmin: boolean }> = ({ isAdmin }) => {
                         slotProps={{
                             day: {
                                 highlightedDays: highlightedDays?.map((event) => event.date?.date()) || [],
-                            } as any,
+                            } as Partial<PickersDayProps<Dayjs>> & { highlightedDays?: number[] },
                         }}
                     />
                 </LocalizationProvider>
