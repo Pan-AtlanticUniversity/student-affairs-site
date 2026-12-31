@@ -74,7 +74,7 @@ const ForgotPassword = () => {
                     />
                     <Stack alignItems={"center"} width={"100%"} gap={1}>
                         <Button variant='contained' sx={{ textTransform: 'none', padding: "15px 0", width: "100%" }} type='submit'>
-                            Send new password
+                            Send reset link
                         </Button>
 
                     </Stack>

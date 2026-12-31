@@ -1,9 +1,9 @@
+import crypto from "crypto";
 import { Request, Response, NextFunction } from "express";
 import { User } from "../model";
-import { BadRequest, CustomAPIError } from "../errors";
+import { BadRequest } from "../errors";
 import { StatusCodes } from "http-status-codes";
-import { sendUpdateMail } from "../services/mail";
-import passfather from "passfather";
+import { sendResetMail } from "../services/mail";
 import jwt, { JwtPayload } from "jsonwebtoken";
 
 const validateToken = (token: string, secret: string) => {
@@ -67,7 +67,18 @@ export const refreshSession = async (
       throw new BadRequest("Invalid session. Please log in.");
     }
 
-    const payload = { name: verify.name };
+    if (verify.userId) {
+      const user = await User.findById(verify.userId).select("tokenVersion");
+      if (!user || (user.tokenVersion ?? 0) !== (verify.tokenVersion ?? 0)) {
+        throw new BadRequest("Session invalidated. Please log in.");
+      }
+    }
+
+    const payload = {
+      userId: verify.userId,
+      name: verify.name,
+      tokenVersion: verify.tokenVersion ?? 0,
+    };
 
     const accessToken = jwt.sign(payload, process.env.ACCESS_SECRET as string, {
       expiresIn: "48h",
@@ -105,26 +116,96 @@ export const validateAccessToken = async (
   }
 };
 
+const RESET_TOKEN_TTL_MS = 15 * 60 * 1000;
+const GENERIC_FORGOT_PASSWORD_MESSAGE =
+  "If an account with that email exists, a password reset link has been sent.";
+
+const hashResetToken = (token: string) =>
+  crypto.createHash("sha256").update(token).digest("hex");
+
 export const forgotPassword = async (
   req: Request,
   res: Response,
   next: NextFunction
 ) => {
   try {
-    const { email } = req.body;
+    const rawEmail = typeof req.body?.email === "string" ? req.body.email : "";
+    const email = rawEmail.trim().toLowerCase();
+    if (!email) {
+      throw new BadRequest("Please provide an email address");
+    }
+
     const user = await User.findOne({ email });
+    if (user) {
+      const rawToken = crypto.randomBytes(32).toString("hex");
+      user.passwordResetTokenHash = hashResetToken(rawToken);
+      user.passwordResetExpiresAt = new Date(Date.now() + RESET_TOKEN_TTL_MS);
+      await user.save();
 
-    if (!user) throw new BadRequest("User does not exist");
+      const frontendUrl = (
+        process.env.FRONTEND_URL || "https://studentaffairs.pau.edu.ng"
+      ).replace(/\/+$/, "");
+      const resetUrl = `${frontendUrl}/reset_password?token=${rawToken}`;
 
-    const password = passfather();
+      try {
+        await sendResetMail(user.email, resetUrl);
+      } catch (mailError) {
+        console.error("Failed to send password reset email:", mailError);
+      }
+    }
+
+    res.status(StatusCodes.OK).json({ message: GENERIC_FORGOT_PASSWORD_MESSAGE });
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const resetPassword = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const token = typeof req.body?.token === "string" ? req.body.token.trim() : "";
+    const password = typeof req.body?.password === "string" ? req.body.password : "";
+
+    if (!token) {
+      throw new BadRequest("Password reset token is required");
+    }
+    if (password.length < 8) {
+      throw new BadRequest("Password must be at least 8 characters long");
+    }
+
+    const tokenHash = hashResetToken(token);
+    const user = await User.findOneAndUpdate(
+      {
+        passwordResetTokenHash: tokenHash,
+        passwordResetExpiresAt: { $gt: new Date() },
+      },
+      {
+        $set: { passwordResetTokenHash: null, passwordResetExpiresAt: null },
+        $inc: { tokenVersion: 1 },
+      },
+      { returnDocument: "after" }
+    );
+
+    if (!user) {
+      throw new BadRequest("Invalid or expired password reset token");
+    }
+
     user.password = password;
     await user.save();
 
-    await sendUpdateMail(email, password);
+    res.clearCookie("refreshToken", {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+    });
 
     res
       .status(StatusCodes.OK)
-      .json({ message: "A new password has been sent to your mail" });
+      .json({ message: "Password has been reset successfully. Please log in." });
   } catch (err) {
     next(err);
   }

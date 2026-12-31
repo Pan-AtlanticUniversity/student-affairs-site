@@ -8,6 +8,7 @@ import Login from "./auth/Login";
 import BlogDetail from "./content/BlogDetail";
 import ClubDetail from "./content/ClubDetail";
 import ForgotPassword from "./auth/ForgotPassword";
+import ResetPassword from "./auth/ResetPassword";
 import ServiceDetail from "./content/ServiceDetail";
 import Mentorship from "./content/Mentorship";
 import Sports from "./content/Sports";
@@ -24,6 +25,7 @@ export {
     BlogDetail,
     ClubDetail,
     ForgotPassword,
+    ResetPassword,
     ServiceDetail,
     Mentorship,
     Sports,

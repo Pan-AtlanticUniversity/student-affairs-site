@@ -1,6 +1,7 @@
 import sendUpdateMail from './sendUpdateMail';
+import sendResetMail from './sendResetMail';
 import sendMail from './sendMail';
 
 export {
-    sendUpdateMail, sendMail
+    sendUpdateMail, sendResetMail, sendMail
 };

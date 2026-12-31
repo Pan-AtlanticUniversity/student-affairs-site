@@ -6,6 +6,9 @@ interface IUser extends Document {
   fullname: string;
   email: string;
   password: string;
+  tokenVersion: number;
+  passwordResetTokenHash: string | null;
+  passwordResetExpiresAt: Date | null;
   getToken: () => { accessToken: string; refreshToken: string };
   comparePassword: (password: string) => Promise<boolean>;
 }
@@ -30,17 +33,35 @@ const userSchema = new mongoose.Schema({
     required: [true, "Please provide password"],
     minlength: 8,
   },
+  tokenVersion: {
+    type: Number,
+    default: 0,
+  },
+  passwordResetTokenHash: {
+    type: String,
+    default: null,
+  },
+  passwordResetExpiresAt: {
+    type: Date,
+    default: null,
+  },
 });
 
 userSchema.methods.getToken = function () {
+  const payload = {
+    userId: this._id.toString(),
+    name: this.fullname.split(" ")[0],
+    tokenVersion: this.tokenVersion ?? 0,
+  };
+
   const accessToken = `Bearer ${jwt.sign(
-    { name: this.fullname.split(" ")[0] },
+    payload,
     process.env.ACCESS_SECRET as string,
     { expiresIn: "48h" }
   )}`;
 
   const refreshToken = `Bearer ${jwt.sign(
-    { name: this.fullname.split(" ")[0] },
+    payload,
     process.env.REFRESH_SECRET as string,
     { expiresIn: "7d" }
   )}`;
