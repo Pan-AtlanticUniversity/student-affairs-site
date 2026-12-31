@@ -1,4 +1,4 @@
-{
+﻿{
   "name": "backend",
   "version": "1.0.0",
   "main": "src/index.ts",
@@ -13,7 +13,6 @@
   },
   "dependencies": {
     "@types/node": "~18.16.9",
-    "axios": "^1.6.0",
     "bcryptjs": "^2.4.3",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
@@ -27,7 +26,6 @@
     "nodemailer": "^6.9.14",
     "passfather": "^3.0.6",
     "tslib": "^2.3.0",
-    "vite-plugin-pwa": "^0.20.5",
     "web-push": "^3.6.7"
   },
   "author": "",
