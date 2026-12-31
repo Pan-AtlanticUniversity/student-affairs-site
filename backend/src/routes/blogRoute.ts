@@ -11,12 +11,15 @@ import uploadHandler from "../middleware/fileUploadMiddleware";
 
 const router = express.Router();
 
-router.route("/").get(getBlog).post(uploadHandler, createBlog);
+router
+  .route("/")
+  .get(getBlog)
+  .post(authenticateTokenMiddleware, uploadHandler, createBlog);
 
 router
   .route("/:_id")
   .get(authenticateTokenMiddleware, getBlogById)
-  .patch(uploadHandler, updateBlog)
+  .patch(authenticateTokenMiddleware, uploadHandler, updateBlog)
   .delete(authenticateTokenMiddleware, deleteBlog);
 
 export default router;

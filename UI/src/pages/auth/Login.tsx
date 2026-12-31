@@ -125,15 +125,6 @@ const Login = () => {
                             Forgot Password
                         </Button>
 
-                        <Typography variant='caption' color={disabled}>
-                            Don't have an account yet?
-                            {
-                                <Button sx={{ textTransform: 'none', fontWeight: "400" }} onClick={() => navigate("../signup")}>
-                                    Register
-                                </Button>
-                            }
-                        </Typography>
-
                     </Stack>
                 </Stack>
                 <Box sx={{ flexGrow: 1, maxWidth: "500px" }} zIndex={1}>

@@ -2,7 +2,7 @@ import { Request, Response, NextFunction } from "express";
 import { User } from "../model";
 import { BadRequest, CustomAPIError } from "../errors";
 import { StatusCodes } from "http-status-codes";
-import { sendMail, sendUpdateMail } from "../services/mail";
+import { sendUpdateMail } from "../services/mail";
 import passfather from "passfather";
 import jwt, { JwtPayload } from "jsonwebtoken";
 
@@ -17,41 +17,6 @@ const validateToken = (token: string, secret: string) => {
   }
 };
 
-export const signup = async (
-  req: Request,
-  res: Response,
-  next: NextFunction
-) => {
-  try {
-    const { fullname, email } = req.body;
-
-    if (!fullname || !email)
-      throw new CustomAPIError("Provide all fields", StatusCodes.BAD_REQUEST);
-
-    const user = await User.findOne({ email });
-
-    if (user)
-      throw new CustomAPIError("User already exists", StatusCodes.FORBIDDEN);
-
-    const password = passfather();
-    const createdUser = await User.create({ ...req.body, password });
-    await sendMail(email, password);
-    const { accessToken, refreshToken } = createdUser.getToken();
-
-    res.cookie("refreshToken", refreshToken, {
-      httpOnly: true,
-      secure: true,
-      sameSite: "none",
-      maxAge: 7 * 24 * 60 * 60 * 1000, // 7days
-    });
-    res.status(StatusCodes.CREATED).json({
-      message: "User created successfully",
-      accessToken,
-    });
-  } catch (err) {
-    next(err);
-  }
-};
 export const login = async (
   req: Request,
   res: Response,

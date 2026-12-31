@@ -8,8 +8,10 @@ import { BlogItem } from "../../components/Blog";
 import FileUploadIcon from '@mui/icons-material/FileUpload';
 import AddIcon from '@mui/icons-material/Add';
 import axios from "axios";
+import useAuth from "../../context/authContext";
 
 const Admins = () => {
+  const { token } = useAuth();
 
   const [searchQuery, setSearchQuery] = useState("");
   const [open, setOpen] = React.useState(false);
@@ -53,8 +55,10 @@ const Admins = () => {
             entity_type: 'blogs', ...formJson, image: selectedFile
           },
           {
+            withCredentials: true,
             headers: {
               'Content-Type': 'multipart/form-data',
+              ...(token ? { Authorization: `Bearer ${token}` } : {}),
             },
           }
         );
@@ -66,8 +70,10 @@ const Admins = () => {
         await axios.post<BlogItem>('api/v1/blog',
           { entity_type: 'blogs', ...formJson }, // Body
           {
+            withCredentials: true,
             headers: {
               'Content-Type': 'multipart/form-data',
+              ...(token ? { Authorization: `Bearer ${token}` } : {}),
             },
           }
         );

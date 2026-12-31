@@ -5,7 +5,6 @@ import Home from "./content/Home";
 import About from "./content/About";
 import Rules from "./content/Rules";
 import Login from "./auth/Login";
-import Register from "./auth/Register";
 import BlogDetail from "./content/BlogDetail";
 import ClubDetail from "./content/ClubDetail";
 import ForgotPassword from "./auth/ForgotPassword";
@@ -22,7 +21,6 @@ export {
     About,
     Rules,
     Login,
-    Register,
     BlogDetail,
     ClubDetail,
     ForgotPassword,

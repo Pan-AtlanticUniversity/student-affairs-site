@@ -3,17 +3,13 @@ import { Stack, Typography, TextField, InputAdornment, Button, Box } from '@mui/
 import MailIcon from '@mui/icons-material/Mail';
 import Image from 'mui-image';
 import { AuthNavBar, Footer, Message } from '../../components';
-import { useNavigate } from 'react-router-dom';
 import useAuth from '../../context/authContext';
-import { disabled } from '../../context/theme';
 
 import resetSVG from '../../assets/svgs/reset-password.svg';
 
 
 
 const ForgotPassword = () => {
-
-    const navigate = useNavigate();
 
     const [formData, setFormData] = useState({
         email: '',
@@ -80,15 +76,6 @@ const ForgotPassword = () => {
                         <Button variant='contained' sx={{ textTransform: 'none', padding: "15px 0", width: "100%" }} type='submit'>
                             Send new password
                         </Button>
-
-                        <Typography variant='caption' color={disabled}>
-                            Don't have an account yet?
-                            {
-                                <Button sx={{ textTransform: 'none', fontWeight: "400" }} onClick={() => navigate("../signup")}>
-                                    Register
-                                </Button>
-                            }
-                        </Typography>
 
                     </Stack>
                 </Stack>

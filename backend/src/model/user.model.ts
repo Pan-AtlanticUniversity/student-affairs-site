@@ -52,7 +52,8 @@ userSchema.methods.comparePassword = async function (password: string) {
   return isMatched;
 };
 
-userSchema.pre("save", async function (next) {
+userSchema.pre("save", async function () {
+  if (!this.isModified("password")) return;
   this.password = await bcryptjs.hash(this.password, 10);
 });
 

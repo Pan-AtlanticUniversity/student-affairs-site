@@ -12,6 +12,7 @@ import {
 import Grid from '@mui/material/Unstable_Grid2';
 import { dark, disabled, grey } from "../context/theme";
 import dayjs from "dayjs";
+import useAuth from "../context/authContext";
 
 export interface BlogItem {
   _id?: string;
@@ -32,6 +33,7 @@ interface BlogProp {
 const Blog: React.FC<BlogProp> = ({ mode, searchQuery, openEditMenu }) => {
   const [blogs, setBlogs] = useState<BlogItem[]>([]);
   const navigate = useNavigate();
+  const { token } = useAuth();
 
   useEffect(() => {
     const getBlogs = async () => {
@@ -51,7 +53,12 @@ const Blog: React.FC<BlogProp> = ({ mode, searchQuery, openEditMenu }) => {
       setBlogs(prev => prev.filter(blog => blog._id != id));
       try {
         await axios.delete(
-          `/api/v1/blog/${id}`);
+          `/api/v1/blog/${id}`,
+          {
+            withCredentials: true,
+            headers: token ? { Authorization: `Bearer ${token}` } : {},
+          }
+        );
       } catch (error) {
         console.error("Error deleting blog:", error);
       }
