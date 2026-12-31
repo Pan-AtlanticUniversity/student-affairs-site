@@ -23,7 +23,7 @@ const subscribeToPushNotifications = async () => {
     });
 
     // Send the subscription information to your server
-    await fetch("api/v1/notifications/subscribe", {
+    await fetch("/api/v1/notifications/subscribe", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

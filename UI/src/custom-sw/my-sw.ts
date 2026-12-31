@@ -84,7 +84,7 @@ self.addEventListener(
         //user denied access. Attempt to unsubscribe the user at the backend
         self.registration.pushManager.getSubscription().then((subscription) => {
           subscription?.unsubscribe().then(() => {
-            fetch("api/v1/notifications/unsubscribe", {
+            fetch("/api/v1/notifications/unsubscribe", {
               method: "post",
               headers: {
                 "Content-type": "application/json",
@@ -100,7 +100,7 @@ self.addEventListener(
         const subscription = self.registration.pushManager
           .subscribe(event.oldSubscription.options)
           .then((subscription) =>
-            fetch("api/v1/notifications/renew-subscription", {
+            fetch("/api/v1/notifications/renew-subscription", {
               method: "post",
               headers: {
                 "Content-type": "application/json",
